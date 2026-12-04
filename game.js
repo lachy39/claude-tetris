@@ -169,7 +169,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim();
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -300,5 +300,28 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Tema claro/oscuro (oscuro por defecto) ----
+const themeBtn = document.getElementById('theme-toggle');
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeBtn.textContent = theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
+  if (board && current && next) { draw(); drawNext(); }
+}
+
+function loadTheme() {
+  try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; }
+  catch { return 'dark'; }
+}
+
+themeBtn.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('theme', theme); } catch {}
+  applyTheme(theme);
+  themeBtn.blur(); // evita que Space/Enter vuelvan a activar el botón durante el juego
+});
+
+applyTheme(loadTheme());
 
 init();
